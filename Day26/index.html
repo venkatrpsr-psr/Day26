@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Break Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="left-section">
+        <img src="images/322343.png" alt="Banner Image">
+        <h1>Break Management System</h1>
+    </div>
+
+  <div class="right-section">
+
+    <div id="adminCard" class="card admin-card active" onclick="showAdmin()">
+    <h2>Admin Login</h2>
+    <input type="text" id="adminUsername" placeholder="Username">
+    <input type="password" id="adminPassword" placeholder="Password">
+    <button onclick="adminLogin(event)">Login</button>
+    <a href="#" onclick="forgotPassword(event)">Forgot password?</a>
+</div>
+
+
+<div id="userCard" class="card user-card" onclick="showUser()">
+    <h2>User Login</h2>
+    <input type="text" id="userUsername" placeholder="Username">
+    <input type="password" id="userPassword" placeholder="Password">
+    <button onclick="userLogin(event)">Login</button>
+    <a href="#" onclick="forgotPassword(event)">Forgot password?</a>
+</div>
+
+ </div>
+
+</div>
+<script>
+    function showAdmin() {
+        const admin = document.getElementById("adminCard");
+        const user = document.getElementById("userCard");
+
+        admin.style.zIndex = "3";
+        admin.style.transform = "translateY(0)";
+
+        user.style.zIndex = "2";
+        user.style.transform = "translateY(40px)";
+    }
+
+    function showUser() {
+        const admin = document.getElementById("adminCard");
+        const user = document.getElementById("userCard");
+
+        user.style.zIndex = "3";
+        user.style.transform = "translateY(0)";
+
+        admin.style.zIndex = "2";
+        admin.style.transform = "translateY(40px)";
+    }
+
+    const adminCredentials = {
+        username: "admin@oppty.in",
+        password: "admin123"
+    };
+
+    const userCredentials = {
+        username: "venkat@oppty.in",
+        password: "venkat123"
+    };
+
+
+    function adminLogin(event) {
+        event.stopPropagation();
+
+        const username = document.getElementById("adminUsername").value;
+        const password = document.getElementById("adminPassword").value;
+
+        if (username === adminCredentials.username && password === adminCredentials.password) {
+            alert("Admin login successful!");
+            window.location.href = "./html/admin.html";
+        } else {
+            alert("Invalid Admin Username or Password");
+        }
+    }
+
+
+   function userLogin(event) {
+    event.stopPropagation();
+
+    const username = document.getElementById("userUsername").value.trim();
+    const password = document.getElementById("userPassword").value;
+
+   
+    if (!username.endsWith("@oppty.in")) {
+        alert("Invalid email. Only emails ending with @oppty.in are allowed.");
+        return;
+    }
+
+   
+    if (!password) {
+        alert("Please enter a password.");
+        return;
+    }
+
+    
+    const users = JSON.parse(localStorage.getItem("admin_break_users")) || [];
+
+    
+    let userObj = users.find(u => u.email.toLowerCase() === username.toLowerCase());
+
+    if (!userObj) {
+        
+        userObj = {
+            email: username,
+            username: username.split("@")[0],
+            password: password,
+            enabled: true,
+            status: "Working",
+            breakIn: null,
+            breakOut: null,
+            breakSeconds: 0,
+            totalBreaks: 0,
+            breakStart: null,
+            alertShown: false
+        };
+        users.push(userObj);
+        localStorage.setItem("admin_break_users", JSON.stringify(users));
+    }
+
+   
+    localStorage.setItem("currentUser", JSON.stringify(userObj));
+
+    alert("User login successful!");
+    window.location.href = "./html/user.html";
+}
+
+    function forgotPassword(event) {
+        event.stopPropagation();
+        alert("Password reset link has been sent to your email.");
+    }
+
+</script>
+
+
+</body>
+</html>

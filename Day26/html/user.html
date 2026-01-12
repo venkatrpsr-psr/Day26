@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Break Management</title>
+    <link rel="stylesheet" href="../css/user.css">
+</head>
+<body>
+
+   <header class="header">
+    <div class="left">
+        <img src="../images/322343.png" alt="logo">
+    </div>
+
+    <div class="right">
+        <span class="email">venkat@oppty.in</span>
+         <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+</header>
+
+    <main class="container">
+
+    <section class="card status-card">
+    <h2>Current Status</h2>
+     <p class="status active">-</p>
+
+     <div class="buttons">
+    <button class="btn start">Start Break</button>
+     <button class="btn end">End Break</button>
+    </div>
+    </section>
+
+    <section class="card list-card">
+    <h2>Total Breaks list</h2>
+    <div class="list">
+    <div>
+    <h3>Total Breaks</h3>
+    <p>0</p>
+    </div>
+    <div>
+    <h3>Total Break Time</h3>
+    <p>0</p>
+    </div>
+     </div>
+    </section>
+
+    <section class="card history-card">
+    <h2>Break History</h2>
+    <table>
+    <thead>
+    <tr>
+    <th>Break Type</th>
+    <th>Start Time</th>
+    <th>End Time</th>
+    <th>Duration</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Lunch</td>
+    <td></td>
+    <td></td>
+    <td></td>
+    </tr>
+    </tbody>
+    </table>
+    </section>
+    </main>
+<script>
+    const statusText = document.querySelector(".status");
+const startBtn = document.querySelector(".btn.start");
+const endBtn = document.querySelector(".btn.end");
+
+const totalBreaksEl = document.querySelector(".list div:nth-child(1) p");
+const totalBreakTimeEl = document.querySelector(".list div:nth-child(2) p");
+const historyTable = document.querySelector("tbody");
+
+let breakStartTime = null;
+let totalBreaks = 0;
+let totalBreakMinutes = 0;
+let isOnBreak = false;
+
+
+const users = JSON.parse(localStorage.getItem("admin_break_users")) || [];
+let currentUser = null;
+
+function promptLogin() {
+    const email = prompt("Enter your email:");
+    const password = prompt("Enter your password:");
+
+    const user = users.find(u => u.email === email && u.password === password);
+    if (!user) {
+        alert("Invalid email or password. Redirecting to login page.");
+        window.location.href = "../index.html"; 
+        return false;
+    }
+
+    currentUser = user;
+
+    document.querySelector(".email").textContent = currentUser.email;
+
+    if (currentUser.totalBreaks) totalBreaks = currentUser.totalBreaks;
+    if (currentUser.breakSeconds) totalBreakMinutes = Math.floor(currentUser.breakSeconds / 60);
+    totalBreaksEl.textContent = totalBreaks;
+    totalBreakTimeEl.textContent = formatDuration(totalBreakMinutes);
+
+    if (currentUser.status === "On Break") {
+        isOnBreak = true;
+        breakStartTime = currentUser.breakStart ? new Date(currentUser.breakStart) : getISTTime();
+        statusText.textContent = "On Break";
+        statusText.classList.remove("active");
+        statusText.classList.add("break");
+    }
+    return true;
+}
+
+promptLogin();
+
+function getISTTime() {
+    return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+}
+
+function formatTime(date) {
+    return date.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+    });
+}
+
+function formatDuration(minutes) {
+    const hrs = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return `${hrs}h ${mins}m`;
+}
+
+startBtn.addEventListener("click", () => {
+    if (!currentUser) return alert("You must be logged in!");
+    if (isOnBreak) return alert("Break already started!");
+
+    breakStartTime = getISTTime();
+    isOnBreak = true;
+
+    currentUser.status = "On Break";
+    currentUser.breakStart = breakStartTime;
+    saveUserData();
+
+    statusText.textContent = "On Break";
+    statusText.classList.remove("active");
+    statusText.classList.add("break");
+});
+
+endBtn.addEventListener("click", () => {
+    if (!currentUser) return alert("You must be logged in!");
+    if (!isOnBreak) return alert("No active break!");
+
+    const breakEndTime = getISTTime();
+    const durationMs = breakEndTime - breakStartTime;
+    const durationMinutes = Math.ceil(durationMs / 60000);
+
+    totalBreaks++;
+    totalBreakMinutes += durationMinutes;
+
+    totalBreaksEl.textContent = totalBreaks;
+    totalBreakTimeEl.textContent = formatDuration(totalBreakMinutes);
+
+    const row = document.createElement("tr");
+    row.innerHTML = `
+        <td>-</td>
+        <td>${formatTime(breakStartTime)}</td>
+        <td>${formatTime(breakEndTime)}</td>
+        <td>${formatDuration(durationMinutes)}</td>
+    `;
+    historyTable.appendChild(row);
+
+    isOnBreak = false;
+    statusText.textContent = "Active";
+    statusText.classList.remove("break");
+    statusText.classList.add("active");
+    currentUser.status = "Working";
+    currentUser.breakSeconds = totalBreakMinutes * 60;
+    currentUser.totalBreaks = totalBreaks;
+    currentUser.breakStart = null;
+    saveUserData();
+
+    if (totalBreakMinutes > 60) {
+        alert("Break time exceeded more than 1 hour!");
+    }
+});
+
+function saveUserData() {
+    const index = users.findIndex(u => u.email === currentUser.email);
+    if (index > -1) {
+        users[index] = currentUser;
+        localStorage.setItem("admin_break_users", JSON.stringify(users));
+    }
+}
+
+logoutBtn.addEventListener("click", () => {
+    if (confirm("Are you sure you want to logout?")) {
+        window.location.href = "../index.html";
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+     background: linear-gradient(90deg, #ffffff, #f4d7c8, #e8aa8c);
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+    padding: 40px;
+}
+
+.left-section {
+    flex: 1;
+}
+
+.left-section img {
+    width: 130px;
+    margin-bottom: 150px;
+}
+
+.left-section h1 {
+    font-size: 50px;
+    font-weight: bold;
+    color:#4e3204;
+}
+
+.right-section {
+    flex: 1;
+    position: relative;
+}
+
+.card {
+    width: 320px;
+    padding: 25px;
+    background: linear-gradient(90deg, #ffffff, #f4d7c8, #e8aa8c);
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    position: absolute;
+    top: 120px;
+    right: 80px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+}
+
+.card h2 {
+    margin-bottom: 20px;
+    color:#4e3204;
+}
+
+.card input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.card button {
+    width: 100%;
+    padding: 10px;
+    background: #ff5722;
+    border: none;
+    color: white;
+    border-radius: 20px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.card a {
+    display: block;
+    margin-top: 12px;
+    text-align: center;
+    color: #555;
+    text-decoration: none;
+}
+
+.admin-card {
+    z-index: 3;
+    transform: translateX(70px);
+}
+
+.user-card {
+    z-index: 2;
+    transform: translateY(-70px);
+    opacity: 0.95;
+}
